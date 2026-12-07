@@ -15,7 +15,7 @@ There is no linter or unit-test framework; `tests/smoke.py` (real inference on `
 tools/fetch_runtime.sh                               # once; CIX NOE runtime into vendor/ (not committed)
 tools/fetch_models.sh                                # once; idempotent, ~6 GB into $MODELS/hub
 docker compose build                                 # builds npu-zoo
-docker compose up -d demo                            # web demo of every model, http://<board>:8097
+docker compose up -d demo                            # web demo of every model, http://<board>:8097 (https :8443 for the webcam)
 docker compose run --rm smoke                        # all models, one process each; drawings into out/
 docker compose run --rm smoke python tests/smoke.py yolov8_l sam2   # just some models
 ```
@@ -52,7 +52,7 @@ rebuild. The smoke test exits 1 if any model failed; look at the images in `out/
   generic, then run `/smoke <model>`.
 * **The NPU may be shared** with other long-running services. The kernel driver queues jobs, so concurrent
   use is fine, but heavy loops (Real-ESRGAN, SigLIP) slow the others down: give them a low duty cycle or a queue.
-* **Ports:** the demo uses 8097 and the template 8098. Pick something free (8100+) for new apps.
+* **Ports:** the demo uses 8097 (and https 8443) and the template 8098. Pick something free (8100+) for new apps.
 * **Secrets** (camera passwords, API keys) go in an app-local `.env` with chmod 600, never into code or
   compose files.
 * **Sample images** must be public domain or CC0; record each one in `samples/SOURCES.md`.

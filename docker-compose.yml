@@ -1,4 +1,4 @@
-# CIX P1 NPU model zoo. `docker compose up -d demo` -> http://<board>:8097
+# CIX P1 NPU model zoo. `docker compose up -d demo` -> http://<board>:8097 (https://<board>:8443 for the webcam)
 name: npuzoo
 
 x-npu: &npu
@@ -19,8 +19,20 @@ services:
   demo:
     <<: *npu
     build: .
-    command: uvicorn demo.app:app --host 0.0.0.0 --port 8000
-    ports: ["8097:8000"]
+    command: python -m demo.serve
+    ports: ["8097:8000", "8443:8443"]
+    environment:
+      ZOO_HUB: /hub
+      HF_HOME: /hf
+      ZOO_STREAMS: "ipcam_sub=rtsp://host.docker.internal:8554/ipcam_sub,ipcam=rtsp://host.docker.internal:8554/ipcam"
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes:
+      - ${MODELS:-/mnt/data/npu-models}/hub/models:/hub:ro
+      - ${MODELS:-/mnt/data/npu-models}/hf:/hf
+      - ./zoo:/zoo-src/zoo:ro
+      - ./demo:/zoo-src/demo:ro
+      - ./samples:/samples:ro
+      - ./demo/certs:/certs
 
   # one-off: python tests/smoke.py  (runs every model on samples/, writes out/)
   smoke:

@@ -11,3 +11,4 @@ vendor/*
 !vendor/README.md
 # local, site-specific Claude Code notes
 CLAUDE.local.md
+demo/certs/

@@ -32,6 +32,13 @@ res = m(imread("x.jpg"), classes="red mug, laptop")  # -> {"detections": [{label
 cv2.imwrite("vis.jpg", m.draw(imread("x.jpg"), res))
 ```
 
+**Live input in the demo.** Besides files and samples, the demo can run a model on a live source. *Webcam* needs
+HTTPS, so open `https://<board>:8443` (self-signed certificate, accept the browser warning once; it is generated
+into `demo/certs/`). *Stream* uses RTSP sources from `ZOO_STREAMS` (`name=url,name2=url2`; the URLs stay on the
+server). The default in `docker-compose.yml` is the go2rtc restreams `ipcam_sub` and `ipcam`. The loop is driven
+by the browser with one request in flight and a max-fps cap (default 5); it stops when the tab is hidden and after
+10 minutes. The NPU is shared with other services, so keep the fps low.
+
 ## Models
 
 Times are measured here (2026-11-08). They are warm runs of the whole call (CPU pre-processing, NPU,
